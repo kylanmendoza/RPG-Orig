@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'game': ['"Press Start 2P"', 'monospace'],
+                        'digital': ['"Orbitron"', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            html {
+                font-size: clamp(12px, 2vw, 16px);
+            }
+        }
+        @layer utilities {
+            .typing-text::after {
+                content: '|';
+                animation: blink 0.7s steps(1) infinite;
+            }
+            @keyframes blink {
+                50% { opacity: 0; }
+            }
+        }
+    </style>
+    <title>RPG - Dragon Repeller</title>
+</head>
+
+<body class="bg-[#0a0a23] min-h-screen flex items-start justify-center pt-4 md:pt-8 px-4 font-digital">
+    <div id="game" class="max-w-[600px] w-full bg-white rounded-3xl p-4 md:p-6 shadow-2xl">
+        <div id="stats" class="border-2 border-[#0a0a23] rounded-xl text-[#0a0a23] bg-gradient-to-br from-gray-50 to-gray-100 p-3 md:p-4 mb-4 flex justify-between flex-wrap gap-3 text-sm md:text-base lg:text-lg font-bold">
+            <span class="stat">XP: <span id="xpText">0</span></span>
+            <span class="stat">Health: <span id="healthText">100</span></span>
+            <span class="stat">Gold: <span id="goldText">50</span></span>
+        </div>
+
+
+        <div id="controls" class="border-2 border-[#0a0a23] rounded-xl p-3 md:p-4 mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button id="button1" class="cursor-pointer font-bold text-[#0a0a23] bg-gradient-to-b from-[#fecc4c] to-[#ffac33] border-2 border-[#feac32] rounded-xl py-3 md:py-4 px-3 text-xs md:text-sm lg:text-base transition-all duration-300 hover:bg-transparent hover:text-white hover:border-[#ffa500] hover:scale-105 active:scale-95 active:bg-[#9e5315] shadow-md hover:shadow-xl">Go to store</button>
+            <button id="button2" class="cursor-pointer font-bold text-[#0a0a23] bg-gradient-to-b from-[#fecc4c] to-[#ffac33] border-2 border-[#feac32] rounded-xl py-3 md:py-4 px-3 text-xs md:text-sm lg:text-base transition-all duration-300 hover:bg-transparent hover:text-white hover:border-[#ffa500] hover:scale-105 active:scale-95 active:bg-[#9e5315] shadow-md hover:shadow-xl">Go to cave</button>
+            <button id="button3" class="cursor-pointer font-bold text-[#0a0a23] bg-gradient-to-b from-[#fecc4c] to-[#ffac33] border-2 border-[#feac32] rounded-xl py-3 md:py-4 px-3 text-xs md:text-sm lg:text-base transition-all duration-300 hover:bg-transparent hover:text-white hover:border-[#ffa500] hover:scale-105 active:scale-95 active:bg-[#9e5315] shadow-md hover:shadow-xl">Fight dragon</button>
+        </div>
+        <div id="monsterStats" class="hidden border-2 border-[#0a0a23] bg-gradient-to-r from-[#8b7355] to-[#6b5345] text-white rounded-xl p-3 md:p-4 mb-4 gap-4 text-sm md:text-base font-bold shadow-lg">
+            <span class="stat">Monster Name: <strong><span id="monsterName"></span></strong></span>
+            <span class="stat">Health: <strong><span id="monsterHealth"></span></strong></span>
+        </div>
+
+
+        <div id="text" class="bg-[#0a0a23] text-white p-4 md:p-5 rounded-xl max-w-full overflow-hidden min-h-[120px] md:min-h-[150px] border-2 border-[#feac32] shadow-inner">
+            <span class="typing-text text-sm md:text-base lg:text-lg leading-relaxed">
+                Welcome to Dragon Repeller.
+                You must defeat the dragon that is preventing people from leaving the town.
+                You are in the town square. Where do you want to go? Use the buttons above.
+            </span>
+        </div>
+    </div>
+<script>
+    // Global typing animation system
+    let isTyping = false;
+    let typingQueue = [];
+
+    function typeText(element, text, speed = 25, callback) {
+        if (!element) return;
+
+        const addToQueue = () => {
+            typingQueue.push({ element, text, speed, callback });
+            if (!isTyping) processQueue();
+        };
+
+        const processQueue = () => {
+            if (typingQueue.length === 0) {
+                isTyping = false;
+                return;
+            }
+
+            isTyping = true;
+            const { element, text, speed, callback } = typingQueue.shift();
+
+            element.innerHTML = '';
+            element.classList.add('typing-text');
+            let index = 0;
+
+            const typeChar = () => {
+                if (index < text.length) {
+                    element.textContent += text.charAt(index);
+                    index++;
+                    setTimeout(typeChar, speed);
+                } else {
+                    element.classList.remove('typing-text');
+                    if (callback) callback();
+                    setTimeout(processQueue, 100);
+                }
+            };
+
+            typeChar();
+        };
+
+        addToQueue();
+    }
+
+    // Override the text.innerHTML setter to use typing animation
+    const originalTextElement = document.querySelector("#text");
+    let originalSetInnerHTML;
+
+    window.addEventListener('DOMContentLoaded', function() {
+        const textElement = document.querySelector("#text");
+
+        // Initial typing animation
+        const initialText = textElement.textContent.trim();
+        typeText(textElement.querySelector('.typing-text'), initialText);
+
+        // Create a proxy for text updates
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'childList' || mutation.type === 'characterData') {
+                    const newText = textElement.textContent.trim();
+                    if (newText && !isTyping && !textElement.classList.contains('typing-text')) {
+                        typeText(textElement, newText);
+                    }
+                }
+            });
+        });
+
+        observer.observe(textElement, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+    });
+</script>
+<script src="./role-play-game.js"></script>
+</body>
+</html>
+
+
+

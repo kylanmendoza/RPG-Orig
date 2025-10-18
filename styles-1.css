@@ -1,0 +1,107 @@
+body {
+    background-color: #0a0a23;
+    font-family: 'Bungee Spice', Arial, Helvetica, sans-serif;
+}
+
+#text {
+    background-color: #0a0a23;
+    color: #ffffff;
+    padding: 10px;
+    border-radius: 5px;
+    max-width: 600px;
+    overflow: hidden;
+    font-family: 'Bungee Spice', cursive; /* Explicitly set font for text area */
+}
+
+.typing-text::after {
+    content: '|';
+    animation: blink 0.7s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+#game {
+    max-width: 500px;
+    max-height: 400px;
+    background-color: #ffffff;
+    color: #ffffff;
+    margin-top: 30px;
+    margin-bottom: 0px; 
+    margin-right: auto;
+    margin-left: auto;
+    padding: 10px;
+    border-radius: 20px;
+}
+
+#controls, #stats {
+    border: 1px solid #0a0a23;
+    border-radius: 5px;
+    color: #0a0a23;
+    padding: 5px;
+    font-family: 'Bungee Spice', cursive; /* Add font to controls and stats */
+}
+
+#monsterStats {
+    display: none;
+    border: 1px solid #0a0a23;
+    color: #ffffff;
+    background-color: hsl(41, 41%, 36%);
+    padding: 5px;
+    font-family: 'Bungee Spice', cursive; /* Add font to monster stats */
+}
+
+.stat {
+    padding-right: 10px;
+}
+
+button {
+    cursor: pointer;
+    color: #0a0a23;
+    background-color: #feac32;
+    background-image: linear-gradient(#fecc4c, #ffac33);
+    border: 3px solid #feac32;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+    box-shadow: #fecc4c;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-evenly;
+    font-family: 'Bungee Spice', cursive; /* Add font to buttons */
+    font-size: 14px; /* You might want to adjust font size for readability */
+}
+
+.button {
+    cursor: pointer;
+    color: #0a0a1d;
+}
+
+button:hover {
+    background-color: transparent;
+    color: hsl(0, 0%, 100%);
+    border-color: hsl(36, 96%, 50%);
+}
+
+button:active {
+    transform: scale(0.98);
+    background-color: #9e5315;
+}
+
+button::after {
+    height: 100%;
+    left: -35%;
+    top: 0;
+    transform: skew(50deg);
+    transition-duration: 0.6s;
+    transform-origin: top left;
+    width: 0;
+}
+
+button:hover::after {
+    height: 100%;
+    width: 135%;
+}
